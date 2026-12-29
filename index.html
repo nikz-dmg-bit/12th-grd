@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAPC COR Clearance System</title>
+<link rel="stylesheet" href="style (working).css">
+</head>
+<body>
+
+<!-- Only one page (section) is shown at a time. script.js switches between them. -->
+
+<!-- ================= PAGE: Choose your role ================= -->
+<section id="page-role" hidden>
+  <div class="center">
+    <div class="panel">
+      <img class="seal" src="sapc logo.jpg" alt="San Antonio de Padua College logo">
+      <h1>San Antonio de Padua College</h1>
+      <p class="muted">COR Processing &amp; Cashier Payment Monitoring System</p>
+      <p class="muted" style="margin-top:22px">Choose your role to continue</p>
+      <button class="primary" data-go="level">I’m a Student</button>
+      <button class="outline" data-go="adminLogin">I’m an Admin</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE: Choose Junior High or Senior High ================= -->
+<section id="page-level" hidden>
+  <div class="center">
+    <div class="panel">
+      <img class="seal" src="sapc logo.jpg" alt="San Antonio de Padua College logo">
+      <h1>Student sign in</h1>
+      <p class="muted">Choose your level to continue</p>
+      <button class="primary" data-go="studentLogin" data-level="JHS">Junior High School</button>
+      <button class="primary" data-go="studentLogin" data-level="SHS">Senior High School</button>
+      <button class="outline" data-go="role">Back</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE: Student sign in ================= -->
+<section id="page-studentLogin" hidden>
+  <div class="center">
+    <div class="panel">
+      <img class="seal" src="sapc logo.jpg" alt="San Antonio de Padua College logo">
+      <h1>Student sign in</h1>
+      <p class="muted">San Antonio de Padua College · <span id="slLevel"></span></p>
+      <form id="slForm" novalidate style="text-align:left">
+        <label for="slUser">Username (Last name + ID)</label>
+        <input id="slUser" placeholder="e.g. Domingo4639" autocomplete="username">
+        <label for="slPass">Password</label>
+        <input id="slPass" type="password" autocomplete="current-password">
+        <p class="msg" id="slMsg" role="alert"></p>
+        <button class="primary" type="submit" style="width:100%">Sign in</button>
+      </form>
+      <button class="outline" data-go="level">Back</button>
+      <p class="muted" style="margin-top:14px" id="slDemo"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE: Admin sign in ================= -->
+<section id="page-adminLogin" hidden>
+  <div class="center">
+    <div class="panel">
+      <img class="seal" src="sapc logo.jpg" alt="San Antonio de Padua College logo">
+      <h1>Admin sign in</h1>
+      <p class="muted">San Antonio de Padua College</p>
+      <form id="alForm" novalidate style="text-align:left">
+        <label for="alUser">Username</label>
+        <input id="alUser" autocomplete="username">
+        <label for="alPass">Password</label>
+        <input id="alPass" type="password" autocomplete="current-password">
+        <p class="msg" id="alMsg" role="alert"></p>
+        <button class="primary" type="submit" style="width:100%">Sign in</button>
+      </form>
+      <button class="outline" data-go="role">Back</button>
+      <p class="muted" style="margin-top:14px">Demo: admin / admin123</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE: Student: COR and payment status ================= -->
+<section id="page-student" hidden>
+  <header class="topbar">
+    <button class="iconbtn" id="stMenuBtn" aria-expanded="false" aria-controls="stMenuCard">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Menu
+    </button>
+    <strong id="stName"></strong>
+  </header>
+
+  <main class="wrapw">
+    <h1>My COR and Payment Status</h1>
+    <p class="muted" id="stSummary"></p>
+
+    <!-- Menu: profile + change password (hidden until the Menu button is clicked) -->
+    <section class="card" id="stMenuCard" hidden>
+      <h2>My profile</h2>
+      <div class="facts" id="stFacts"></div>
+      <h2 style="margin-top:18px">Change password</h2>
+      <form id="stPwForm" novalidate>
+        <label for="stCp">Current password</label>
+        <input id="stCp" type="password" autocomplete="current-password">
+        <label for="stNp">New password (at least 6 characters)</label>
+        <input id="stNp" type="password" autocomplete="new-password">
+        <label for="stNp2">Confirm new password</label>
+        <input id="stNp2" type="password" autocomplete="new-password">
+        <p class="msg" id="stPwMsg" role="status"></p>
+        <button class="primary" type="submit" style="width:auto">Update password</button>
+      </form>
+      <button class="outline" data-go="role" style="width:auto;margin-top:14px">Sign out</button>
+    </section>
+
+    <!-- Clearance table -->
+    <section class="card">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Assessment</th><th>Payment</th><th>COR</th><th>Deficiency</th></tr></thead>
+          <tbody id="stStatusBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Admin’s note</h2>
+      <p class="notebox" id="stNote"></p>
+    </section>
+
+    <section class="card">
+      <h2>Assessment of Fees</h2>
+      <div class="scroll"><table class="fees"><tbody id="stFeesBody"></tbody></table></div>
+      <p class="muted" style="margin-top:10px">School Assessor: <b id="stAssessor"></b></p>
+    </section>
+
+    <section class="card">
+      <h2>Test Permits</h2>
+      <p class="muted">Permit status is filled in by the cashier.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Exam type</th><th>Permit</th></tr></thead>
+          <tbody id="stPermitBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</section>
+
+<!-- ================= PAGE: Admin ================= -->
+<section id="page-admin" hidden>
+  <header class="topbar">
+    <strong>Admin</strong>
+    <span>
+      <button class="iconbtn" id="adManageBtn">Grades and sections</button>
+      <button class="iconbtn" data-go="role">Sign out</button>
+    </span>
+  </header>
+
+  <!-- Clickable filters: status icons, grade levels, sections -->
+  <div class="top">
+    <div class="chips"><span class="lbl">Status</span><span class="chips" id="statusChips"></span></div>
+    <div class="chips"><span class="lbl">Grade level</span><span class="chips" id="gradeChips"></span></div>
+    <div class="chips" id="secRow" hidden><span class="lbl" id="secLabel">Section</span><span class="chips" id="secChips"></span></div>
+  </div>
+
+  <div class="app">
+
+    <!-- Left side: search, arrange-by and the student list -->
+    <aside class="side">
+      <div class="bar2">
+        <p class="muted" style="font-weight:700">Students</p>
+        <button class="plus" id="addBtn" aria-label="Add student" title="Add student">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <input id="q" type="search" placeholder="Search name or ID" aria-label="Search students">
+      <label for="grp" style="margin-top:0">Arrange by</label>
+      <select id="grp">
+        <option value="grade">Grade level</option>
+        <option value="strand">Strand</option>
+        <option value="section" selected>Section</option>
+      </select>
+      <div class="list" id="stuList"></div>
+    </aside>
+
+    <main class="main">
+
+      <!-- Rename grade levels and sections -->
+      <section class="card" id="manageCard" hidden>
+        <h2>Grade levels and sections</h2>
+        <p class="muted">Rename a grade level or a section. Grade 11 includes Section A, Section B, and Section C. Students keep their place and are updated automatically.</p>
+        <div id="manageBody"></div>
+        <p class="toast" id="manageToast" role="status"></p>
+        <button class="outline" id="closeManage" style="width:auto">Close</button>
+      </section>
+
+      <!-- Add a student -->
+      <section class="card" id="addCard" hidden>
+        <h2>Add a student</h2>
+        <form id="addForm" novalidate>
+          <div class="fgrid">
+            <label>First and middle name<input id="afFirst"></label>
+            <label>Last name<input id="afLast"></label>
+            <label>Student ID (4 digits)<input id="afId" maxlength="4" inputmode="numeric"></label>
+            <label>Grade level<select id="afGrade"></select></label>
+            <label><span id="afSecLabel">Section</span><select id="afSec"></select></label>
+          </div>
+          <p class="muted" style="margin-top:10px">Username and password start as Last name + ID (example: <b id="afHint"></b>). The student can change the password later.</p>
+          <p class="msg" id="afMsg" role="alert"></p>
+          <button class="primary" type="submit" style="width:auto">Add student</button>
+          <button class="outline" type="button" id="afCancel" style="width:auto;margin-left:8px">Cancel</button>
+        </form>
+      </section>
+
+      <p class="muted" id="emptyMsg" hidden>No students yet. Use the + button to add one.</p>
+
+      <!-- Editor for the selected student -->
+      <div id="editor">
+        <div class="bar">
+          <div>
+            <h1 id="edName"></h1>
+            <p class="muted">Edit anything below. The totals update by themselves.</p>
+          </div>
+          <button class="primary" id="saveBtn" style="width:auto">Save changes</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+
+        <section class="card">
+          <h2>Student profile</h2>
+          <div class="fgrid">
+            <label>Full name<input id="pfName" data-pf="name"></label>
+            <label>Last name<input id="pfLast" data-pf="last"></label>
+            <label>Student ID<input id="pfId" data-pf="id" maxlength="4"></label>
+            <label>Grade level<select id="pfGrade" data-pf="grade"></select></label>
+            <label><span id="pfSecLabel">Section</span><select id="pfSec" data-pf="section"></select></label>
+            <label>School year<input id="pfSy" data-pf="sy"></label>
+          </div>
+          <p class="muted" style="margin-top:10px">Login username: <b id="pfUser"></b></p>
+        </section>
+
+        <section class="card">
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Assessment</th><th>Payment</th><th>COR</th><th>Deficiency</th></tr></thead>
+              <tbody id="adStatusBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Admin’s note</h2>
+          <textarea class="bignote" id="adNote" aria-label="Admin’s note" placeholder="Write one note for the student"></textarea>
+        </section>
+
+        <section class="card">
+          <h2>Assessment of Fees</h2>
+          <div class="scroll"><table class="fees"><tbody id="adFeesBody"></tbody></table></div>
+          <p class="muted" style="margin-top:10px">School Assessor: <input class="inl" id="adAssessor" data-fee="assessor" aria-label="School assessor"></p>
+        </section>
+
+        <section class="card">
+          <h2>Test Permits</h2>
+          <p class="muted">Permit status is filled in by the cashier.</p>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Exam type</th><th>Permit</th></tr></thead>
+              <tbody id="adPermitBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+</section>
+
+<script src="script (revised).js"></script>
+</body>
+</html>
